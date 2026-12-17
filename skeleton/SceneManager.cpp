@@ -63,7 +63,7 @@ void SceneManager::keyPress(unsigned char key, const physx::PxTransform& cameraT
         changeScene("P1-2_Scene");
         return;
 	}
-    else if (key == 'C' || key == 'c') {
+    else if (key == 'H' || key == 'h') {
         changeScene("P2_Scene");
         return;
 	}

@@ -32,6 +32,9 @@
 #include "P4_Scene.h"
 #include "P4_Buoyancy_Scene.h"
 
+#include "Practica5/EscenaSolidosRigidos.h"
+#include "Practica5/EjerciciosCuaterniones.h" 
+
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
 
@@ -61,6 +64,9 @@ ContactReportCallback gContactReportCallback;
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
 double gPhysicsTimeAccumulator = 0.0;
 const double gFixedTimestep = 1.0 / 60.0;
+
+EscenaSolidosRigidos   gEscenaP5;
+EjerciciosCuaterniones gEjerciciosP5;
 
 
 void initPhysics(bool interactive)
@@ -105,7 +111,12 @@ void initPhysics(bool interactive)
 	sceneDesc.filterShader = contactReportFilterShader;
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
+
 	// Registrar las prácticas/escenas del curso
+
+	gEscenaP5.init(gPhysics, gScene);
+	gEjerciciosP5.init(gPhysics, gScene);
+
 	SceneManager::instance().registerScene<EmptyScene>("EscenaVacia");
 	SceneManager::instance().registerScene<P0S_Scene>("P0S_Scene");
 	SceneManager::instance().registerScene<P1_Scene>("P1_Scene");
@@ -138,6 +149,8 @@ void stepPhysics(bool interactive, double t)
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
+		gEscenaP5.update(static_cast<float>(gFixedTimestep));
+
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
 
@@ -156,9 +169,12 @@ void stepPhysics(bool interactive, double t)
 void cleanupPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
-	 
+
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
+
+		gEscenaP5.cleanup();
+		gEjerciciosP5.cleanup();
 		gScene->release();
 		gScene = nullptr;
 	}
@@ -201,6 +217,9 @@ void cleanupPhysics(bool interactive)
 void keyPress(unsigned char key, const PxTransform& camera)
 {
 	PX_UNUSED(camera);
+
+	gEscenaP5.keyPress(key);
+	gEjerciciosP5.keyPress(key);
 
 	SceneManager::instance().keyPress(key, camera);
 }
